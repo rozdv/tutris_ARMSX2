@@ -1157,6 +1157,7 @@ open class MainActivityRuntime : ComponentActivity() {
             // Build immutable input maps before the VM starts so the first ABXY
             // edge never pays SharedPreferences parsing on the UI thread.
             ControllerMappings.warmRuntimeCaches()
+            ControllerMappings.syncDiagonalCorrection()
             // Per-game BIOS: boot with the game's chosen BIOS if it set one, else fall
             // back to the global BIOS — so a previous game's per-game pick never sticks.
             // The file is in the same app-private BIOS dir as the global one, so only the

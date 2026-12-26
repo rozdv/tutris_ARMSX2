@@ -330,6 +330,23 @@ object ControllerMappings {
     // 0=Linear (unchanged), 1=Light, 2=Medium, 3=Strong.
     const val STICK_CURVE_COUNT = 4
     private val STICK_CURVE_GAMMA = floatArrayOf(0f, 0.5f, 1.0f, 2.0f)
+    private const val DIAGONAL_LEFT = "pad.stick.diagonalCorrection.l"
+    private const val DIAGONAL_RIGHT = "pad.stick.diagonalCorrection.r"
+    private fun diagonalKey(left: Boolean) = if (left) DIAGONAL_LEFT else DIAGONAL_RIGHT
+
+    fun diagonalCorrection(left: Boolean, serial: String?): Boolean =
+        scopedBoolean(diagonalKey(left), serial, false)
+
+    fun setDiagonalCorrection(left: Boolean, enabled: Boolean, serial: String?) {
+        MainActivityRuntime.prefs.edit { putBoolean(scopedKey(diagonalKey(left), serial), enabled) }
+    }
+
+    fun syncDiagonalCorrection() {
+        kr.co.iefriends.pcsx2.NativeApp.setStickDiagonalCorrection(
+            resolveBoolean(DIAGONAL_LEFT, false), resolveBoolean(DIAGONAL_RIGHT, false)
+        )
+    }
+
     private const val KEY_STICK_CURVE = "pad.stick.responseCurve"
     private val prefStickCurve = PerStickPref(KEY_STICK_CURVE, 0f, 0f, (STICK_CURVE_COUNT - 1).toFloat())
     fun stickResponseCurve(left: Boolean): Int = prefStickCurve.get(left).toInt()
@@ -1325,6 +1342,9 @@ object ControllerMappings {
         if (runtimeCacheListener != null) return
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             val changedKey = key ?: ""
+            // Re-resolve both tiers on writes, override removal and preference resets.
+            if (key == null || changedKey.endsWith(DIAGONAL_LEFT) || changedKey.endsWith(DIAGONAL_RIGHT))
+                syncDiagonalCorrection()
             val padMappingChanged =
                 changedKey.startsWith("pad.map.") ||
                     changedKey.startsWith("p2.pad.map.") ||

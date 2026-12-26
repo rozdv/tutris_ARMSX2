@@ -18,6 +18,21 @@
 #include <algorithm>
 #include <cmath>
 
+#ifdef __ANDROID__
+#include <atomic>
+
+// Android stick feel is shared across ports. Publish both switches together
+// without touching live controller objects from the settings thread.
+static std::atomic<unsigned> s_androidDiagonalMask{0};
+static constexpr unsigned LEFT_DIAGONAL = 1u;
+static constexpr unsigned RIGHT_DIAGONAL = 2u;
+
+void PadDualshock2::SetAndroidDiagonalCorrection(bool left, bool right)
+{
+	s_androidDiagonalMask.store((left ? LEFT_DIAGONAL : 0u) | (right ? RIGHT_DIAGONAL : 0u), std::memory_order_relaxed);
+}
+#endif
+
 static const InputBindingInfo s_bindings[] = {
 	// clang-format off
 	{"Up", TRANSLATE_NOOP("Pad", "D-Pad Up"), ICON_PF_DPAD_UP, InputBindingInfo::Type::Button, PadDualshock2::Inputs::PAD_UP, GenericInputBinding::DPadUp},
@@ -605,13 +620,19 @@ void PadDualshock2::Set(u32 index, float value)
 		// merge left/right or up/down into rx or ry
 
 #define MERGE(pos, neg) ((this->rawInputs[pos] != 0) ? (127u + ((this->rawInputs[pos] + 1u) / 2u)) : (127u - (this->rawInputs[neg] / 2u)))
-		if (index <= Inputs::PAD_L_LEFT)
+		const bool leftStick = index <= Inputs::PAD_L_LEFT;
+		bool correctDiagonal = this->useDiagonalScaleCorrection;
+#ifdef __ANDROID__
+		const unsigned mask = s_androidDiagonalMask.load(std::memory_order_relaxed);
+		correctDiagonal |= (mask & (leftStick ? LEFT_DIAGONAL : RIGHT_DIAGONAL)) != 0;
+#endif
+		if (leftStick)
 		{
 			// Left Stick
 			const u8 combinedX = this->analogs.lxInvert ? MERGE(Inputs::PAD_L_LEFT, Inputs::PAD_L_RIGHT) : MERGE(Inputs::PAD_L_RIGHT, Inputs::PAD_L_LEFT);
 			const u8 combinedY = this->analogs.lyInvert ? MERGE(Inputs::PAD_L_UP, Inputs::PAD_L_DOWN) : MERGE(Inputs::PAD_L_DOWN, Inputs::PAD_L_UP);
 
-			if (this->useDiagonalScaleCorrection)
+			if (correctDiagonal)
 			{
 				const float normalizedX = (combinedX - 127.5) / 127.5f;
 				const float normalizedY = (combinedY - 127.5) / 127.5f;
@@ -634,7 +655,7 @@ void PadDualshock2::Set(u32 index, float value)
 			const u8 combinedX = this->analogs.rxInvert ? MERGE(Inputs::PAD_R_LEFT, Inputs::PAD_R_RIGHT) : MERGE(Inputs::PAD_R_RIGHT, Inputs::PAD_R_LEFT);
 			const u8 combinedY = this->analogs.ryInvert ? MERGE(Inputs::PAD_R_UP, Inputs::PAD_R_DOWN) : MERGE(Inputs::PAD_R_DOWN, Inputs::PAD_R_UP);
 
-			if (this->useDiagonalScaleCorrection)
+			if (correctDiagonal)
 			{
 				const float normalizedX = (combinedX - 127.5) / 127.5f;
 				const float normalizedY = (combinedY - 127.5) / 127.5f;

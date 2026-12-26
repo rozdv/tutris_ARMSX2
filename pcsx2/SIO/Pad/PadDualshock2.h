@@ -174,6 +174,9 @@ public:
 	void SetRawPressureButton(u32 index, const std::tuple<bool, u8> value) override;
 	void SetAxisScale(float deadzone, float scale) override;
 	void SetDiagonalScaleCorrection(bool enabled) override;
+#ifdef __ANDROID__
+	static void SetAndroidDiagonalCorrection(bool left, bool right);
+#endif
 	float GetVibrationScale(u32 motor) const override;
 	void SetVibrationScale(u32 motor, float scale) override;
 	float GetPressureModifier() const override;

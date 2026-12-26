@@ -1303,7 +1303,7 @@ private fun GestureButtonRow(labelKey: String, current: Int, onPick: (Int) -> Un
  *  feel tunable is per-stick (a camera-stick sensitivity tweak must not slow the
  *  walk stick). Values migrate from the old shared keys on first read. */
 @Composable
-private fun StickFeelSliders(left: Boolean, title: String, refreshToken: MutableState<Int>) {
+private fun StickFeelSliders(left: Boolean, title: String, refreshToken: MutableState<Int>, editSerial: String?) {
     // Subscribe this composable to the token. Each slider's `value` is read from a
     // raw pref (ControllerMappings.stick*), which Compose can't observe — so without
     // this read a bump (fired in every onChange) wouldn't recompose StickFeelSliders
@@ -1314,6 +1314,15 @@ private fun StickFeelSliders(left: Boolean, title: String, refreshToken: Mutable
     refreshToken.value
     CollapsibleSection(title, initiallyExpanded = false) {
         CollapsibleSection(str("pad.stickFeel.responseCurve.label"), initiallyExpanded = false) {
+            ToggleRow(
+                str("pad.stickFeel.diagonalCorrection.label"),
+                ControllerMappings.diagonalCorrection(left, editSerial),
+                description = str("pad.stickFeel.diagonalCorrection.description"),
+            ) {
+                ControllerMappings.setDiagonalCorrection(left, it, editSerial)
+                refreshToken.value++
+            }
+            SettingsDivider()
             SegmentedRow(
                 label = str("pad.stickFeel.responseCurve.label"),
                 options = listOf(
@@ -1732,8 +1741,8 @@ internal fun AnalogSticksSection(
             // Stick FEEL is per-stick now (tester: lowering sensitivity for
             // camera aim also slowed walking). Existing single-value settings
             // migrate to both sticks automatically.
-            StickFeelSliders(left = true, title = str("pad.leftStickFeel.title"), refreshToken = refreshToken)
-            StickFeelSliders(left = false, title = str("pad.rightStickFeel.title"), refreshToken = refreshToken)
+            StickFeelSliders(left = true, title = str("pad.leftStickFeel.title"), refreshToken = refreshToken, editSerial = editSerial)
+            StickFeelSliders(left = false, title = str("pad.rightStickFeel.title"), refreshToken = refreshToken, editSerial = editSerial)
         }
     }
 }

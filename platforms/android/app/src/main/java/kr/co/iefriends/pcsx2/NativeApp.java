@@ -678,6 +678,7 @@ public class NativeApp {
 		String redirectDir, String hookLibDir);
 
 	public static native void setPadVibration(boolean isonoff);
+	public static native void setStickDiagonalCorrection(boolean left, boolean right);
 	public static native void setPadButton(int index, int range, boolean iskeypressed);
 	/** Local co-op: like setPadButton but routes to PS2 controller port 0 (Player 1)
 	 *  or 1 (Player 2). The plain setPadButton above stays port-0 for touch controls. */

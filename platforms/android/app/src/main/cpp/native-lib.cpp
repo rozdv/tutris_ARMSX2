@@ -1842,6 +1842,11 @@ static void applyPadButton(u32 port, jint p_key, jint p_range, jboolean p_keyPre
 }
 
 extern "C" JNIEXPORT void JNICALL
+Java_kr_co_iefriends_pcsx2_NativeApp_setStickDiagonalCorrection(JNIEnv*, jclass, jboolean left, jboolean right) {
+    PadDualshock2::SetAndroidDiagonalCorrection(left == JNI_TRUE, right == JNI_TRUE);
+}
+
+extern "C" JNIEXPORT void JNICALL
 Java_kr_co_iefriends_pcsx2_NativeApp_setPadButton(JNIEnv *env, jclass clazz,
                                                   jint p_key, jint p_range, jboolean p_keyPressed) {
     applyPadButton(0, p_key, p_range, p_keyPressed);

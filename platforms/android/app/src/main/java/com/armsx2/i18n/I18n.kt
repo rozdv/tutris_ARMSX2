@@ -1406,6 +1406,8 @@ private val BASE_EN: Map<String, String> = mapOf(
     "pad.stickFeel.antiDeadzone.label" to "Anti-Deadzone",
     "pad.stickFeel.deadzone.description" to "Fraction of physical analog travel ignored near center (applied to the stick's radial distance, so diagonals behave like cardinals). Output re-normalizes past it, so movement still ramps smoothly from 0, which also means the on-screen effect can be masked by a game's OWN built-in deadzone (Area 51 ignores input below ~45% no matter what you set here; use Anti-Deadzone for that). 0 = off: raw hardware values pass through, including any stick drift.",
     "pad.stickFeel.deadzone.label" to "Deadzone",
+    "pad.stickFeel.diagonalCorrection.label" to "Diagonal scale correction",
+    "pad.stickFeel.diagonalCorrection.description" to "Boosts diagonal input for games that slow down when you move diagonally. May increase diagonal speed in other games.",
     "pad.stickFeel.responseCurve.label" to "Response Curve",
     "pad.stickFeel.responseCurve.description" to "Reshapes stick response: higher settings make small tilts gentler for finer aim while full tilt still reaches max. Tames over-sensitive hall-effect sticks (e.g. GTA: San Andreas).",
     "pad.stickFeel.curve.linear" to "Linear",
